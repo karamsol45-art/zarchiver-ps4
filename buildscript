@@ -1,5 +1,4 @@
-env
-ls /
-ls /lib
-find / -name right* 2>/dev/null
-cat Makefile
+mkdir -p sce_sys/about
+cp /usr/lib/OpenOrbisSDK/bin/data/right.sprx sce_sys/about/right.sprx
+make
+ls -lh *.pkg
