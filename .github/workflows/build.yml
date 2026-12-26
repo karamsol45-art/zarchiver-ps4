@@ -1,17 +1,28 @@
 name: build
-on: [push]
+on:
+  push:
+    branches: [master]
 permissions:
   contents: write
+concurrency:
+  group: master
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/master'
+    if: always()
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - run:
+          exec > >(tee -a buildlog) 2>&1
+          set -x
           apt-get update -qq && apt-get install -y -qq wget ca-certificates
-          mkdir -p /tmp/sdk_download && cd /tmp/sdk_download
-          wget -q https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v4.5.0/OpenOrbisPS4Toolchain-v4.5.0-linux.tar.gz || curl -sL https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v4.5.0/OpenOrbisPS4Toolchain-v4.5.0-linux.tar.gz -o sdk.tar.gz
+          SDK_URL=$(curl -s https://api.github.com/repos/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/latest | grep -o '"browser_download_url": "[^"]*linux[^"]*"' | head -1 | tr -d '"' | tr -d 'browser_download_url: ')
+          if [ -z "$SDK_URL" ]; then
+            SDK_URL="https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.2/OpenOrbis-PS4-Toolchain-Linux-Release.tar.gz"
+          fi
+          echo "Downloading SDK from $SDK_URL"
+          wget -q "$SDK_URL" -O sdk.tar.gz || curl -fL "$SDK_URL" -o sdk.tar.gz
           rm -rf /lib/OpenOrbisSDK_new
           mkdir -p /lib/OpenOrbisSDK_new
           tar -xzf sdk.tar.gz -C /lib/OpenOrbisSDK_new
@@ -20,9 +31,17 @@ jobs:
           cp -f /lib/OpenOrbisSDK_new/create-* /lib/OpenOrbisSDK/bin/linux/ 2>/dev/null || echo "SDK create-fself missing"
           ls -l /lib/OpenOrbisSDK/bin/linux/ || echo "SDK install incomplete"
           ls -l /lib/OpenOrbisSDK/lib/ | head -10 || echo "lib directory empty"
-          cd /src; bash buildscript > buildlog 2>&1 || echo "buildscript failed"
-          ls -lh >> buildlog
-      - run: |
+          cd /src
+          make clean 2>&1 | tee -a buildlog
+          make 2>&1 | tee -a buildlog
+          $(TOOLCHAIN)/bin/$(CDIR)/create-fself -in=build/src.elf -out=build/src.oelf --eboot "eboot.bin" --paid 0x3800000000000011 2>&1 | tee -a buildlog
+          ls -lh eboot.bin || echo "eboot.bin not found"
+          if [ -f eboot.bin ]; then
+            echo "SUCCESS: eboot.bin exists, proceeding to .pkg"
+          else
+            echo "FAILURE: eboot.bin missing"
+          fi
+      - run:
           git config user.email a@a.com
           git config user.name bot
           git checkout -B logbranch
