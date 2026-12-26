@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          docker run --rm -v $PWD:/src -w /src openorbisofficial/toolchain:latest bash buildscript > buildlog 2>&1 || true
+          docker run --user root --rm -v $PWD:/src -w /src openorbisofficial/toolchain:latest bash buildscript > buildlog 2>&1 || true
           ls -lh >> buildlog
           git config user.email a@a.com
           git config user.name bot
