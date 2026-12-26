@@ -3,7 +3,7 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: openorbis/toolchain:latest
+    container: openorbis/toolchain:v0.5.1
     steps:
       - uses: actions/checkout@v4
       - run: echo $OO_PS4_TOOLCHAIN; ls $OO_PS4_TOOLCHAIN; mkdir -p sce_sys/about; cp $OO_PS4_TOOLCHAIN/samples/hello_world/sce_sys/about/right.sprx sce_sys/about/; make; ls -lh
