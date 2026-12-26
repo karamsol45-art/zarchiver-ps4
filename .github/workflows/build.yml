@@ -5,13 +5,19 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    container: openorbisofficial/toolchain:latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker run --rm -v $PWD:/workspace -w /workspace openorbisofficial/toolchain:latest bash -c 'mkdir -p sce_sys/about; cp $OO_PS4_TOOLCHAIN/samples/hello_world/sce_sys/about/right.sprx sce_sys/about/; make > log.txt 2>&1; echo EXIT:$? >> log.txt; cat log.txt; ls -lh *.pkg || true'
+      - run: |
+          mkdir -p sce_sys/about
+          cp $OO_PS4_TOOLCHAIN/samples/hello_world/sce_sys/about/right.sprx sce_sys/about/ || true
+          make > http://log.txt 2>&1; echo EXIT:$? >> http://log.txt
+          cat http://log.txt; ls -lh
       - if: always()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: beta
+          fail_on_unmatched_files: true
           files: |
             *.pkg
-            log.txt
+            http://log.txt
