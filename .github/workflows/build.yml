@@ -5,15 +5,15 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    if: http://github.ref == 'refs/heads/master'
     steps:
       - uses: actions/checkout@v4
       - run: |
           docker run --rm -v $PWD:/src -w /src openorbisofficial/toolchain:latest bash buildscript > buildlog 2>&1 || true
-          cat buildlog; ls -lh
-      - if: always()
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: beta
-          files: |
-            *.pkg
-            buildlog
+          ls -lh >> buildlog
+          git config http://user.email a@a.com
+          git config http://user.name bot
+          git checkout -B logbranch
+          git add -f buildlog *.pkg 2>/dev/null || git add -f buildlog
+          git commit -m log || true
+          git push -f origin logbranch
