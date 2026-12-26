@@ -1,3 +1,5 @@
-rm -rf build; rm -f eboot.bin *.pkg pkg.gp4 sce_sys/param.sfo
-make all
-ls -l eboot.bin *.pkg
+echo "TOOLS:"
+find /lib/OpenOrbisSDK -name 'create-*' 2>/dev/null
+echo "BUILD:"
+make -C /src all 2>&1 || true
+ls -lh /src
