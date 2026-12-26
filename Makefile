@@ -81,3 +81,4 @@ $(INTDIR)/%.o: $(PROJDIR)/*.cpp
 clean:
 	rm -f $(CONTENT_ID).pkg pkg.gp4 pkg/sce_sys/param.sfo eboot.bin \
 		$(INTDIR)/*.elf $(INTDIR)/*.oelf $(OBJS)
+retry
