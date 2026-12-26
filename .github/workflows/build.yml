@@ -1,12 +1,19 @@
 name: build
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker run --rm -v $PWD:/workspace -w /workspace openorbisofficial/toolchain:latest bash -c 'echo $OO_PS4_TOOLCHAIN; ls $OO_PS4_TOOLCHAIN; mkdir -p sce_sys/about; cp $OO_PS4_TOOLCHAIN/samples/hello_world/sce_sys/about/right.sprx sce_sys/about/; make; ls -lh'
+      - run: docker run --rm -v $PWD:/workspace -w /workspace openorbisofficial/toolchain:latest bash -c 'mkdir -p sce_sys/about; cp $OO_PS4_TOOLCHAIN/samples/hello_world/sce_sys/about/right.sprx sce_sys/about/; make; ls -lh'
       - uses: actions/upload-artifact@v4
         with:
-          name: zarchiver-ps4
+          name: ZipForge-Beta
           path: IV0000-ZARC00001_00-ZARCHIVERPS40000.pkg
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: beta
+          name: ZipForge Beta
+          files: IV0000-ZARC00001_00-ZARCHIVERPS40000.pkg
