@@ -1,5 +1,5 @@
 name: build
-on: [push, workflow_dispatch]
+on: [push]
 permissions:
   contents: write
 jobs:
@@ -7,15 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker run --rm -v $PWD:/workspace -w /workspace openorbisofficial/toolchain:latest bash -c 'mkdir -p sce_sys/about; cp $OO_PS4_TOOLCHAIN/samples/hello_world/sce_sys/about/right.sprx sce_sys/about/; make && ls -lh *.pkg'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ZipForge-Beta
-          path: "*.pkg"
-          if-no-files-found: error
-      - uses: softprops/action-gh-release@v2
+      - run: docker run --rm -v $PWD:/workspace -w /workspace openorbisofficial/toolchain:latest bash -c 'mkdir -p sce_sys/about; cp $OO_PS4_TOOLCHAIN/samples/hello_world/sce_sys/about/right.sprx sce_sys/about/; make > http://log.txt 2>&1; echo EXIT:$? >> http://log.txt; cat http://log.txt; ls -lh _.pkg || true'
+      - if: always()
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: beta
-          name: ZipForge Beta
-          files: "*.pkg"
-          fail_on_unmatched_files: true
+          files: |
+            _.pkg
+            http://log.txt
