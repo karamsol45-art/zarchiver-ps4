@@ -7,13 +7,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker run --rm -v $PWD:/workspace -w /workspace openorbisofficial/toolchain:latest bash -c 'mkdir -p sce_sys/about; cp $OO_PS4_TOOLCHAIN/samples/hello_world/sce_sys/about/right.sprx sce_sys/about/; make; ls -lh'
+      - run: docker run --rm -v $PWD:/workspace -w /workspace openorbisofficial/toolchain:latest bash -c 'mkdir -p sce_sys/about; cp $OO_PS4_TOOLCHAIN/samples/hello_world/sce_sys/about/right.sprx sce_sys/about/; make && ls -lh *.pkg'
       - uses: actions/upload-artifact@v4
         with:
           name: ZipForge-Beta
-          path: IV0000-ZARC00001_00-ZARCHIVERPS40000.pkg
+          path: "*.pkg"
+          if-no-files-found: error
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: beta
           name: ZipForge Beta
-          files: IV0000-ZARC00001_00-ZARCHIVERPS40000.pkg
+          files: "*.pkg"
+          fail_on_unmatched_files: true
