@@ -1,1 +1,1 @@
-make http://eboot.bin; echo ---; ls -lh build http://eboot.bin; file build/src.elf; $OO_PS4_TOOLCHAIN/bin/linux/create-eboot -help
+B=eboot; rm -f $B.bin; make $B.bin; echo exit:$?; ls -lh build; file build/src.elf; $OO_PS4_TOOLCHAIN/bin/linux/create-eboot -in=build/src.elf -out= $B.bin; echo exit2:$?; ls -lh $B.bin
