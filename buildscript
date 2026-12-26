@@ -1,3 +1,1 @@
-cat Makefile
-ls -lh build
-readelf -h build/src.elf
+make http://eboot.bin; echo ---; ls -lh build http://eboot.bin; file build/src.elf; $OO_PS4_TOOLCHAIN/bin/linux/create-eboot -help
