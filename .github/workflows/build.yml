@@ -5,13 +5,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: openorbisofficial/toolchain:latest
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir -p sce_sys/about
-          cp $OO_PS4_TOOLCHAIN/samples/hello_world/sce_sys/about/right.sprx sce_sys/about/ || true
-          make > buildlog 2>&1; echo EXIT:$? >> buildlog
+          docker run --rm -v $PWD:/src -w /src openorbisofficial/toolchain:latest bash http://build.sh > buildlog 2>&1 || true
           cat buildlog; ls -lh
       - if: always()
         uses: softprops/action-gh-release@v2
