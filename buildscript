@@ -1,4 +1,2 @@
-rm -rf build; B=eboot; rm -f $B.bin; make $B.bin; echo base:$?; ls -l $B.bin
-C=/lib/OpenOrbisSDK/bin/linux/create-eboot
-$C -help; $C --help; $C -h
-for a in "--paid=0x3800000000000011" "-paid=0x3800000000000011" "--paid=3800000000000011"; do echo TRY $a; rm -f $B.bin; $C -in=build/src.elf -out=$B.bin $a; echo exit:$?; ls -l $B.bin; done
+rm -rf build; B=eboot; rm -f $B.bin; make $B.bin; echo make:$?
+ls -l build; file build/_.elf; readelf -lW build/_.elf; readelf -SW build/*.elf
