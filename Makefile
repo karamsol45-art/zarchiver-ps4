@@ -76,6 +76,8 @@ eboot.bin: $(INTDIR) $(OBJS)
 	@echo "LINKCMD: $(LD) $(LDFLAGS) $(OBJS) $(LIBS) $(TOOLCHAIN)/lib/crt1.o -o $(INTDIR)/$(PROJDIR).elf"
 	$(LD) $(LDFLAGS) $(OBJS) $(LIBS) $(TOOLCHAIN)/lib/crt1.o -o $(INTDIR)/$(PROJDIR).elf
 	ls -l $(INTDIR)/$(PROJDIR).elf
+	command -v llvm-strip >/dev/null 2>&1 && llvm-strip --strip-unneeded --remove-section=.comment --remove-section=.note --remove-section=.note.gnu.build-id --remove-section=.eh_frame $(INTDIR)/$(PROJDIR).elf || true
+	ls -l $(INTDIR)/$(PROJDIR).elf
 	command -v readelf || command -v eu-readelf || true
 	readelf -h $(INTDIR)/$(PROJDIR).elf || eu-readelf -h $(INTDIR)/$(PROJDIR).elf || true
 	readelf -S $(INTDIR)/$(PROJDIR).elf || eu-readelf -S $(INTDIR)/$(PROJDIR).elf || true
