@@ -1,2 +1,1 @@
-find /usr/lib/OpenOrbisSDK -name "_fself_" -o -name "_pkg_" | head -n 50
-ls -R /usr/lib/OpenOrbisSDK/bin | head -n 100
+/usr/lib/OpenOrbisSDK/bin/linux/create-eboot --help
