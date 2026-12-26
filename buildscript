@@ -1,5 +1,2 @@
-export OO_PS4_TOOLCHAIN=/usr/lib/OpenOrbisSDK
-mkdir -p sce_sys/about
-cp /usr/lib/OpenOrbisSDK/bin/data/right.sprx sce_sys/about/right.sprx
-make
-ls -lh *.pkg
+find /usr/lib/OpenOrbisSDK -name "_fself_" -o -name "_pkg_" | head -n 50
+ls -R /usr/lib/OpenOrbisSDK/bin | head -n 100
