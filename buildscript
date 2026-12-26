@@ -1,1 +1,2 @@
-/usr/lib/OpenOrbisSDK/bin/linux/create-eboot --help
+make
+ls -lh
