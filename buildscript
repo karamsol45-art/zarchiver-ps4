@@ -1,7 +1,1 @@
-rm -rf build; B=eboot; rm -f $B.bin; make $B.bin; ls -l build
-T=/lib/OpenOrbisSDK; L="ld.lld -m elf_x86_64 -pie --script $T/link.x -L$T/lib -lc -lkernel -lc++"
-C=$T/bin/linux/create-eboot
-echo A-crt-first; $L $T/lib/crt1.o build/main.o build/files.o --eh-frame-hdr -o /tmp/a.elf; $C -in=/tmp/a.elf -out=/tmp/a.bin; echo A:$?; ls -l /tmp/a.bin
-echo B-no-eh; $L build/main.o build/files.o $T/lib/crt1.o -o /tmp/b.elf; $C -in=/tmp/b.elf -out=/tmp/b.bin; echo B:$?; ls -l /tmp/b.bin
-echo D-strip; cp build/src.elf /tmp/d.elf; llvm-strip /tmp/d.elf; $C -in=/tmp/d.elf -out=/tmp/d.bin; echo D:$?; ls -l /tmp/d.bin
-readelf -lW build/src.elf
+rm -rf build; B=eboot; rm -f $B.bin; make $B.bin; echo make:$?; ls -l $B.bin sce_sys
