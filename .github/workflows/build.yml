@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          docker run --user root --rm -v $PWD:/src -w /src openorbisofficial/toolchain:latest bash buildscript > buildlog 2>&1 || true
+          docker run --user root --rm -v $PWD:/src -w /src openorbisofficial/toolchain:latest bash -c 'set -e; cd /tmp; URL=$(curl -s https://api.github.com/repos/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/latest | grep -o "https://[^\"]*toolchain[^\"]*\.tar\.gz" | head -1); curl -sL "$URL" -o sdk.tar.gz; rm -rf /lib/OpenOrbisSDK_new; mkdir -p /lib/OpenOrbisSDK_new; tar -xzf sdk.tar.gz -C /lib/OpenOrbisSDK_new; DIR=$(find /lib/OpenOrbisSDK_new -name create-fself | head -1 | xargs -r dirname); echo "create-fself dir: $DIR"; mkdir -p /lib/OpenOrbisSDK/bin/linux; cp -f "$DIR"/create-* /lib/OpenOrbisSDK/bin/linux/; ls -l /lib/OpenOrbisSDK/bin/linux/; cd /src; bash buildscript' > buildlog 2>&1 || true
           ls -lh >> buildlog
           git config user.email a@a.com
           git config user.name bot
