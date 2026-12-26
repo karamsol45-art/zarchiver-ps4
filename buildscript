@@ -1,1 +1,1 @@
-rm -rf build; B=eboot; rm -f $B.bin; make $B.bin; ls -lh $B.bin
+rm -rf build http://eboot.bin; make http://eboot.bin; echo exit:$?; ls -lh http://eboot.bin build
