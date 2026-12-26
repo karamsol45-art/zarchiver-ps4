@@ -73,7 +73,12 @@ sce_sys/param.sfo: Makefile
 	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value '$(VERSION)'
 
 eboot.bin: $(INTDIR) $(OBJS)
+	@echo "LINKCMD: $(LD) $(LDFLAGS) $(OBJS) $(LIBS) $(TOOLCHAIN)/lib/crt1.o -o $(INTDIR)/$(PROJDIR).elf"
 	$(LD) $(LDFLAGS) $(OBJS) $(LIBS) $(TOOLCHAIN)/lib/crt1.o -o $(INTDIR)/$(PROJDIR).elf
+	ls -l $(INTDIR)/$(PROJDIR).elf
+	readelf -lW $(INTDIR)/$(PROJDIR).elf || true
+	readelf -SW $(INTDIR)/$(PROJDIR).elf || true
+	@echo "CREATECMD: $(TOOLCHAIN)/bin/$(CDIR)/create-eboot -in=$(INTDIR)/$(PROJDIR).elf -out=eboot.bin"
 	$(TOOLCHAIN)/bin/$(CDIR)/create-eboot -in=$(INTDIR)/$(PROJDIR).elf -out=eboot.bin
 
 $(INTDIR)/%.o: $(PROJDIR)/%.c
