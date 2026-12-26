@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          docker run --rm -v $PWD:/src -w /src openorbisofficial/toolchain:latest bash http://build.sh > buildlog 2>&1 || true
+          docker run --rm -v $PWD:/src -w /src openorbisofficial/toolchain:latest bash buildscript > buildlog 2>&1 || true
           cat buildlog; ls -lh
       - if: always()
         uses: softprops/action-gh-release@v2

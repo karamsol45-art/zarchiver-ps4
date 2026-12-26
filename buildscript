@@ -1,0 +1,6 @@
+#!/bin/bash
+mkdir -p sce_sys/about
+cp $OO_PS4_TOOLCHAIN/samples/hello_world/sce_sys/about/right.sprx sce_sys/about/ || true
+make
+echo MAKE_EXIT:$?
+ls -lh
