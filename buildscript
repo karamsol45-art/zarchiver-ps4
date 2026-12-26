@@ -4,3 +4,4 @@ echo "BUILD:"
 make -C /src all 2>&1 || true
 ls -lh /src
 trigger
+forced_run
