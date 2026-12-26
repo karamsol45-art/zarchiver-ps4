@@ -1,3 +1,3 @@
-rm -f http://eboot.bin
-make
-ls -lh
+cat Makefile
+ls -lh build
+readelf -h build/src.elf
