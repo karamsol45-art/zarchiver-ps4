@@ -86,7 +86,7 @@ eboot.bin: $(INTDIR) $(OBJS)
 	@echo "CREATECMD: $(TOOLCHAIN)/bin/$(CDIR)/create-eboot -in=$(INTDIR)/$(PROJDIR).elf -out=eboot.bin"
 	$(TOOLCHAIN)/bin/$(CDIR)/create-eboot -h || true
 	$(TOOLCHAIN)/bin/$(CDIR)/create-eboot --help || true
-	$(TOOLCHAIN)/bin/$(CDIR)/create-eboot -ptype=system_exec -in=$(INTDIR)/$(PROJDIR).elf -out=eboot.bin
+	$(TOOLCHAIN)/bin/$(CDIR)/create-eboot -ptype=npdrm_exec -in=$(INTDIR)/$(PROJDIR).elf -out=eboot.bin
 
 $(INTDIR)/%.o: $(PROJDIR)/%.c
 	$(CC) $(CFLAGS) -o $@ $<
