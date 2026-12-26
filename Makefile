@@ -1,8 +1,8 @@
 # Package metadata.
-TITLE := ZipForge Beta
+TITLE       := ZipForge Beta
 VERSION     := 1.00
-TITLE_ID := ZARC00001
-CONTENT_ID := IV0000-ZARC00001_00-ZARCHIVERPS40000
+TITLE_ID    := ZARC00001
+CONTENT_ID  := IV0000-ZARC00001_00-ZARCHIVERPS40000
 
 # Libraries linked into the ELF.
 LIBS        := -lc -lkernel -lc++
@@ -14,13 +14,11 @@ LIBS        := -lc -lkernel -lc++
 ASSETS 		:= $(wildcard assets/**/*)
 LIBMODULES  := $(wildcard sce_module/*)
 
-# You likely won't need to touch anything below this point.
-
 # Root vars
 TOOLCHAIN   := $(OO_PS4_TOOLCHAIN)
-PROJDIR := src
+PROJDIR     := src
 COMMONDIR   := $(TOOLCHAIN)/samples/_common
-INTDIR := build
+INTDIR      := build
 
 # Define objects to build
 CFILES      := $(wildcard $(PROJDIR)/*.c)
@@ -32,12 +30,10 @@ CFLAGS      := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c $(EXTRA
 CXXFLAGS    := $(CFLAGS) -isystem $(TOOLCHAIN)/include/c++/v1
 LDFLAGS     := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib $(LIBS) $(TOOLCHAIN)/lib/crt1.o
 
-# Create the intermediate directory incase it doesn't already exist.
+# Create intermediate dir
 _unused     := $(shell mkdir -p $(INTDIR))
 
-# Check for linux vs macOS and account for clang/ld path
 UNAME_S     := $(shell uname -s)
-
 ifeq ($(UNAME_S),Linux)
 		CC      := clang
 		CCX     := clang++
@@ -73,28 +69,15 @@ sce_sys/param.sfo: Makefile
 	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value '$(VERSION)'
 
 eboot.bin: $(INTDIR) $(OBJS)
-	@echo "LINKCMD: $(LD) $(OBJS) -o $(INTDIR)/$(PROJDIR).elf $(LDFLAGS)"
-	$(LD) $(OBJS) -o $(INTDIR)/$(PROJDIR).elf $(LDFLAGS)
-	ls -l $(INTDIR)/$(PROJDIR).elf
-	command -v llvm-strip >/dev/null 2>&1 && llvm-strip --strip-unneeded --remove-section=.comment --remove-section=.note --remove-section=.note.gnu.build-id --remove-section=.eh_frame $(INTDIR)/$(PROJDIR).elf || true
-	ls -l $(INTDIR)/$(PROJDIR).elf
-	command -v readelf || command -v eu-readelf || true
-	readelf -h $(INTDIR)/$(PROJDIR).elf || eu-readelf -h $(INTDIR)/$(PROJDIR).elf || true
-	readelf -S $(INTDIR)/$(PROJDIR).elf
-	readelf -lW $(INTDIR)/$(PROJDIR).elf || eu-readelf -S $(INTDIR)/$(PROJDIR).elf || true
-	objdump -h $(INTDIR)/$(PROJDIR).elf || true
-	od -A d -t x1 -j 0 -N 160 $(INTDIR)/$(PROJDIR).elf || true
-	@echo "CREATECMD: $(TOOLCHAIN)/bin/$(CDIR)/create-eboot -in=$(INTDIR)/$(PROJDIR).elf -out=eboot.bin"
-	$(TOOLCHAIN)/bin/$(CDIR)/create-eboot -h || true
-	$(TOOLCHAIN)/bin/$(CDIR)/create-eboot --help || true
-	$(TOOLCHAIN)/bin/$(CDIR)/create-eboot -in=$(INTDIR)/$(PROJDIR).elf -out=eboot.bin
+	$(LD) $(OBJS) -o $(INTDIR)/src.elf $(LDFLAGS)
+	$(TOOLCHAIN)/bin/$(CDIR)/create-eboot -in=$(INTDIR)/src.elf -out=eboot.bin
 
 $(INTDIR)/%.o: $(PROJDIR)/%.c
 	$(CC) $(CFLAGS) -o $@ $<
 
-$(INTDIR)/%.o: $(PROJDIR)/%.cpp
+$(INTDIR)/%.o: $(PROJDIR)/*.cpp
 	$(CCX) $(CXXFLAGS) -o $@ $<
 
 clean:
 	rm -f $(CONTENT_ID).pkg pkg.gp4 pkg/sce_sys/param.sfo eboot.bin \
-		$(INTDIR)/$(PROJDIR).elf $(INTDIR)/$(PROJDIR).oelf $(OBJS)
+		$(INTDIR)/*.elf $(INTDIR)/*.oelf $(OBJS)
