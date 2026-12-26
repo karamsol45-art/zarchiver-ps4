@@ -30,7 +30,7 @@ OBJS        := $(patsubst $(PROJDIR)/%.c, $(INTDIR)/%.o, $(CFILES)) $(patsubst $
 # Define final C/C++ flags
 CFLAGS      := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c $(EXTRAFLAGS) -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include
 CXXFLAGS    := $(CFLAGS) -isystem $(TOOLCHAIN)/include/c++/v1
-LDFLAGS     := -m elf_x86_64 --pie --script $(TOOLCHAIN)/link.x -L$(TOOLCHAIN)/lib
+LDFLAGS     := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib $(LIBS) $(TOOLCHAIN)/lib/crt1.o
 
 # Create the intermediate directory incase it doesn't already exist.
 _unused     := $(shell mkdir -p $(INTDIR))
@@ -73,8 +73,8 @@ sce_sys/param.sfo: Makefile
 	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value '$(VERSION)'
 
 eboot.bin: $(INTDIR) $(OBJS)
-	@echo "LINKCMD: $(LD) $(LDFLAGS) $(OBJS) $(LIBS) $(TOOLCHAIN)/lib/crt1.o -o $(INTDIR)/$(PROJDIR).elf"
-	$(LD) $(LDFLAGS) $(OBJS) $(LIBS) $(TOOLCHAIN)/lib/crt1.o -o $(INTDIR)/$(PROJDIR).elf
+	@echo "LINKCMD: $(LD) $(OBJS) -o $(INTDIR)/$(PROJDIR).elf $(LDFLAGS)"
+	$(LD) $(OBJS) -o $(INTDIR)/$(PROJDIR).elf $(LDFLAGS)
 	ls -l $(INTDIR)/$(PROJDIR).elf
 	command -v llvm-strip >/dev/null 2>&1 && llvm-strip --strip-unneeded --remove-section=.comment --remove-section=.note --remove-section=.note.gnu.build-id --remove-section=.eh_frame $(INTDIR)/$(PROJDIR).elf || true
 	ls -l $(INTDIR)/$(PROJDIR).elf
@@ -86,7 +86,7 @@ eboot.bin: $(INTDIR) $(OBJS)
 	@echo "CREATECMD: $(TOOLCHAIN)/bin/$(CDIR)/create-eboot -in=$(INTDIR)/$(PROJDIR).elf -out=eboot.bin"
 	$(TOOLCHAIN)/bin/$(CDIR)/create-eboot -h || true
 	$(TOOLCHAIN)/bin/$(CDIR)/create-eboot --help || true
-	$(TOOLCHAIN)/bin/$(CDIR)/create-eboot -ptype=npdrm_exec -in=$(INTDIR)/$(PROJDIR).elf -out=eboot.bin
+	$(TOOLCHAIN)/bin/$(CDIR)/create-fself -in=$(INTDIR)/$(PROJDIR).elf -out=$(INTDIR)/$(PROJDIR).oelf --eboot "eboot.bin" --paid 0x3800000000000011
 
 $(INTDIR)/%.o: $(PROJDIR)/%.c
 	$(CC) $(CFLAGS) -o $@ $<
