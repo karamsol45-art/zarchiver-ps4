@@ -76,8 +76,10 @@ eboot.bin: $(INTDIR) $(OBJS)
 	@echo "LINKCMD: $(LD) $(LDFLAGS) $(OBJS) $(LIBS) $(TOOLCHAIN)/lib/crt1.o -o $(INTDIR)/$(PROJDIR).elf"
 	$(LD) $(LDFLAGS) $(OBJS) $(LIBS) $(TOOLCHAIN)/lib/crt1.o -o $(INTDIR)/$(PROJDIR).elf
 	ls -l $(INTDIR)/$(PROJDIR).elf
-	llvm-readelf -lW $(INTDIR)/$(PROJDIR).elf || llvm-objdump -h $(INTDIR)/$(PROJDIR).elf || true
-	llvm-readelf -SW $(INTDIR)/$(PROJDIR).elf || llvm-objdump -h $(INTDIR)/$(PROJDIR).elf || true
+	command -v readelf || command -v eu-readelf || true
+	readelf -h $(INTDIR)/$(PROJDIR).elf || eu-readelf -h $(INTDIR)/$(PROJDIR).elf || true
+	readelf -lW $(INTDIR)/$(PROJDIR).elf || eu-readelf -lW $(INTDIR)/$(PROJDIR).elf || true
+	readelf -SW $(INTDIR)/$(PROJDIR).elf || eu-readelf -SW $(INTDIR)/$(PROJDIR).elf || true
 	@echo "CREATECMD: $(TOOLCHAIN)/bin/$(CDIR)/create-eboot -in=$(INTDIR)/$(PROJDIR).elf -out=eboot.bin"
 	$(TOOLCHAIN)/bin/$(CDIR)/create-eboot -in=$(INTDIR)/$(PROJDIR).elf -out=eboot.bin
 
