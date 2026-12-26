@@ -3,10 +3,9 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: openorbisofficial/toolchain:latest
     steps:
       - uses: actions/checkout@v4
-      - run: echo $OO_PS4_TOOLCHAIN; ls $OO_PS4_TOOLCHAIN; mkdir -p sce_sys/about; cp $OO_PS4_TOOLCHAIN/samples/hello_world/sce_sys/about/right.sprx sce_sys/about/; make; ls -lh
+      - run: docker run --rm -v $PWD:/workspace -w /workspace openorbisofficial/toolchain:latest bash -c 'echo $OO_PS4_TOOLCHAIN; ls $OO_PS4_TOOLCHAIN; mkdir -p sce_sys/about; cp $OO_PS4_TOOLCHAIN/samples/hello_world/sce_sys/about/right.sprx sce_sys/about/; make; ls -lh'
       - uses: actions/upload-artifact@v4
         with:
           name: zarchiver-ps4
