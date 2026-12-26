@@ -11,8 +11,8 @@ jobs:
       - run: |
           mkdir -p sce_sys/about
           cp $OO_PS4_TOOLCHAIN/samples/hello_world/sce_sys/about/right.sprx sce_sys/about/ || true
-          make > http://log.txt 2>&1; echo EXIT:$? >> http://log.txt
-          cat http://log.txt; ls -lh
+          make > buildlog 2>&1; echo EXIT:$? >> buildlog
+          cat buildlog; ls -lh
       - if: always()
         uses: softprops/action-gh-release@v2
         with:
@@ -20,4 +20,4 @@ jobs:
           fail_on_unmatched_files: true
           files: |
             *.pkg
-            http://log.txt
+            buildlog
