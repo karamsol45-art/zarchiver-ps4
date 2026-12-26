@@ -3,3 +3,4 @@ find /lib/OpenOrbisSDK -name 'create-*' 2>/dev/null
 echo "BUILD:"
 make -C /src all 2>&1 || true
 ls -lh /src
+trigger
