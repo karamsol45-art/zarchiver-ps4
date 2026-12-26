@@ -1,2 +1,3 @@
+rm -f http://eboot.bin
 make
 ls -lh
