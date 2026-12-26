@@ -80,7 +80,8 @@ eboot.bin: $(INTDIR) $(OBJS)
 	ls -l $(INTDIR)/$(PROJDIR).elf
 	command -v readelf || command -v eu-readelf || true
 	readelf -h $(INTDIR)/$(PROJDIR).elf || eu-readelf -h $(INTDIR)/$(PROJDIR).elf || true
-	readelf -S $(INTDIR)/$(PROJDIR).elf || eu-readelf -S $(INTDIR)/$(PROJDIR).elf || true
+	readelf -S $(INTDIR)/$(PROJDIR).elf
+	readelf -lW $(INTDIR)/$(PROJDIR).elf || eu-readelf -S $(INTDIR)/$(PROJDIR).elf || true
 	objdump -h $(INTDIR)/$(PROJDIR).elf || true
 	od -A d -t x1 -j 0 -N 160 $(INTDIR)/$(PROJDIR).elf || true
 	@echo "CREATECMD: $(TOOLCHAIN)/bin/$(CDIR)/create-eboot -in=$(INTDIR)/$(PROJDIR).elf -out=eboot.bin"
