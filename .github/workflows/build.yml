@@ -5,14 +5,14 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    if: http://github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/master'
     steps:
       - uses: actions/checkout@v4
       - run: |
           docker run --rm -v $PWD:/src -w /src openorbisofficial/toolchain:latest bash buildscript > buildlog 2>&1 || true
           ls -lh >> buildlog
-          git config http://user.email a@a.com
-          git config http://user.name bot
+          git config user.email a@a.com
+          git config user.name bot
           git checkout -B logbranch
           git add -f buildlog *.pkg 2>/dev/null || git add -f buildlog
           git commit -m log || true
