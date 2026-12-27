@@ -46,3 +46,17 @@ jobs:
         with:
           name: buildlog
           path: build.log
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-artifacts
+          path: eboot.bin pkg.gp4
+
+      - run: |
+          git config user.email a@a.com
+          git config user.name bot
+          git checkout -B logbranch
+          git add build.log
+          git commit -m "CI log"
+          git push -f origin logbranch
