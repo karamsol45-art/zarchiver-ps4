@@ -34,7 +34,7 @@ jobs:
           tar -xzf sdk.tar.gz -C /lib/OpenOrbisSDK_new
           echo "extract exit=$?"
           # Find the SDK root that contains bin/linux/create-fself
-          SDK_ROOT=$(find /lib/OpenOrbisSDK_new -maxdepth 1 -type d | head -1)
+          SDK_ROOT=$(find /lib/OpenOrbisSDK_new -mindepth 1 -maxdepth 1 -type d | head -1)
           echo "SDK_ROOT=$SDK_ROOT"
           ls "$SDK_ROOT"/bin/linux/create-fself 2>/dev/null && echo "create-fself found"
           # Use SDK_ROOT as toolchain path (it contains bin/linux/ directory)
