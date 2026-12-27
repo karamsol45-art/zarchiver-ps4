@@ -20,7 +20,48 @@ jobs:
           git push -f origin logbranch
       - run: |
           set -x
-          echo "Building..."
+          echo "=== SDK DIAG ===" >> buildlog
+          ls /lib/OpenOrbisSDK >> buildlog 2>&1 || echo "no /lib/OpenOrbisSDK"
+          ls $OO_PS4_TOOLCHAIN >> buildlog 2>&1 || echo "no OO_PS4_TOOLCHAIN"
+          env | grep -i orbis >> buildlog 2>&1 || echo "no orbis env"
+          find / -name "orbis" -maxdepth 4 2>/dev/null | head -20 >> buildlog || echo "find orbis done"
+          find / -name "libkernel.h" 2>/dev/null | head -5 >> buildlog || echo "find libkernel done"
+          echo "=== END DIAG ===" >> buildlog
+          if [ ! -d /lib/OpenOrbisSDK/bin ] || [ ! -f /lib/OpenOrbisSDK/bin/create-fself ]; then
+            echo "SDK not found, installing..." >> buildlog
+            mkdir -p /tmp/sdk_download && cd /tmp/sdk_download
+            SDK_RELEASE=$(curl -s https://api.github.com/repos/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/latest | grep -o '"tag_name": "[^"]*"' | head -1 | tr -d '"' | tr -d 'tag_name: ')
+            SDK_URL="https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download${SDK_RELEASE#v}/OpenOrbisPS4Toolchain${SDK_RELEASE#v}-linux.tar.gz"
+            echo "Downloading SDK from $SDK_URL" >> buildlog
+            wget -q "$SDK_URL" -O sdk.tar.gz 2>/dev/null || curl -sL "$SDK_URL" -o sdk.tar.gz
+            rm -rf /lib/OpenOrbisSDK_new
+            mkdir -p /lib/OpenOrbisSDK_new
+            tar -xzf sdk.tar.gz -C /lib/OpenOrbisSDK_new
+            echo "SDK extracted, finding create-fself..." >> buildlog
+            find /lib/OpenOrbisSDK_new -name create-fself >> buildlog
+            DIR=$(find /lib/OpenOrbisSDK_new -name create-fself | head -1 | xargs dirname)
+            echo "create-fself dir: $DIR" >> buildlog
+            mkdir -p /lib/OpenOrbisSDK/bin/linux
+            cp -f "$DIR"/create-* /lib/OpenOrbisSDK/bin/linux/ 2>/dev/null || echo "copy failed"
+            ls -l /lib/OpenOrbisSDK/bin/linux/ >> buildlog
+            echo "export OO_PS4_TOOLCHAIN=$DIR" >> buildlog
+            export OO_PS4_TOOLCHAIN=$DIR
+          else
+            echo "SDK already present" >> buildlog
+            export OO_PS4_TOOLCHAIN=/lib/OpenOrbisSDK
+          fi
+          echo "OO_PS4_TOOLCHAIN=$OO_PS4_TOOLCHAIN" >> buildlog
+      - run: |
+          echo "TOOLCHAIN=$OO_PS4_TOOLCHAIN" > /tmp/toolchain_path
+          cat /tmp/toolchain_path
+          # Update Makefile TOOLCHAIN variable if SDK was installed
+          if [ -d /lib/OpenOrbisSDK_new ]; then
+            sed -i "s|^TOOLCHAIN := .*|TOOLCHAIN := $OO_PS4_TOOLCHAIN|" Makefile
+            echo "Makefile TOOLCHAIN updated to $OO_PS4_TOOLCHAIN" >> buildlog
+          fi
+          ls -l /lib/OpenOrbisSDK/bin/linux/ >> buildlog
+      - run: |
+          set -x
           make 2>&1 | tee -a buildlog || true
           ls -lh eboot.bin || echo "eboot.bin missing"
       - run: |
