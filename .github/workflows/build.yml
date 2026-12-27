@@ -31,10 +31,13 @@ jobs:
               set -euxo pipefail
               echo CI-ALIVE
               echo "TOOLCHAIN=$OO_PS4_TOOLCHAIN"
-              ls -la $OO_PS4_TOOLCHAIN/bin/linux/ 2>/dev/null || echo "SDK not found at $OO_PS4_TOOLCHAIN"
-              find / -type d -name "linux" 2>/dev/null | head -5
-              ls -la $OO_PS4_TOOLCHAIN 2>/dev/null || ls -la / | head -10
-              exit 1
+              ls -la $OO_PS4_TOOLCHAIN/bin/linux/
+              make 2>&1 | tee /workspace/build.log
+              rc=${PIPESTATUS[0]}
+              ls -l /workspace/build/src.elf /workspace/eboot.bin 2>/dev/null || true
+              file /workspace/build/src.elf 2>/dev/null || true
+              ls -la /workspace/*.pkg /workspace/eboot.bin 2>/dev/null || true
+              exit $rc
             '
         timeout-minutes: 30
 
