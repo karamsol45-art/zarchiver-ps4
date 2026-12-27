@@ -1,0 +1,21 @@
+# Build Progress
+
+## Attempt 1
+- **Commit**: 43e8030
+- **Fix**: sed pattern `^TOOLCHAIN :=` → `^TOOLCHAIN[[:space:]]*:=.*` to match `TOOLCHAIN   :=`
+- **Result**: CI failed at make with `-isysroot /lib/OpenOrbisSDK` — TOOLCHAIN never overwritten, sed was no-op
+
+## Attempt 2
+- **Commit**: 0c46a5e
+- **Fix**: Added `sudo` to `apt-get update` and `apt-get install`
+- **Result**: Need to verify CI runs
+
+## Attempt 3
+- **Commit**: 26a1300
+- **Fix**: Added `-mindepth 1` to `find /lib/OpenOrbisSDK_new -mindepth 1 -maxdepth 1 -type d | head -1`
+- **Result**: Need to verify CI runs
+
+## Current state
+- All 3 fixes are on origin/master (commits 43e8030, 0c46a5e, 26a1300)
+- Logbranch buildlog is still stale from 00:19 (old workflow run)
+- Need CI to run latest fixes to verify
