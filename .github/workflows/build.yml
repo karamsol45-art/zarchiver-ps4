@@ -4,14 +4,18 @@ on:
     branches: [master]
 permissions:
   contents: write
+  issues: write
+pull-requests: false
 jobs:
   build:
     runs-on: ubuntu-latest
+    if: always()
+    concurrency:
+      group: build-zarchiver-ps4
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - run: |
-          set +e
-          exec > buildlog 2>&1
           set -x
           echo CI-ALIVE
           apt-get update -qq
@@ -35,8 +39,7 @@ jobs:
           export OO_PS4_TOOLCHAIN=$SDK_ROOT
           sed -i "s|^TOOLCHAIN := .*|TOOLCHAIN := $SDK_ROOT|" Makefile
           grep TOOLCHAIN Makefile
-          # Verify create-fself exists at expected path
-          ls -la "$SDK_ROOT"/bin/linux/ 2>/dev/null >> buildlog
+          ls -la "$SDK_ROOT"/bin/linux/ 2>&1 | tee -a buildlog
           make
           echo MAKE_EXIT=$?
           ls -la *.elf *.oelf eboot.bin 2>/dev/null
