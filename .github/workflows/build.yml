@@ -25,13 +25,13 @@ jobs:
 
       - name: Build with Docker
         run: |
-          docker run --rm --user root -e OO_PS4_TOOLCHAIN=/usr/lib/OpenOrbisSDK -v "$PWD:/workspace" -w /workspace openorbisofficial/toolchain:latest \
+          docker run --rm --user root -v "$PWD:/workspace" -w /workspace openorbisofficial/toolchain:latest \
             bash -c '
               set -euxo pipefail
               echo CI-ALIVE
               echo "TOOLCHAIN=$OO_PS4_TOOLCHAIN"
-              ls -la $OO_PS4_TOOLCHAIN/bin/linux/
-              which create-eboot || find $OO_PS4_TOOLCHAIN -name create-eboot -type f 2>/dev/null || echo "create-eboot not found"
+              ls -la /lib/OpenOrbisSDK/bin/linux/ 2>/dev/null || echo "checking default..."
+              which create-eboot 2>/dev/null || echo "create-eboot not in PATH"
               make 2>&1 | tee /workspace/build.log
               rc=${PIPESTATUS[0]}
               ls -l /workspace/build/src.elf /workspace/eboot.bin 2>/dev/null || true
