@@ -6,7 +6,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '*/5 * * * *'
-
 permissions:
   contents: write
 
@@ -32,6 +31,7 @@ jobs:
               echo CI-ALIVE
               echo "TOOLCHAIN=$OO_PS4_TOOLCHAIN"
               ls -la $OO_PS4_TOOLCHAIN/bin/linux/
+              which create-eboot || find $OO_PS4_TOOLCHAIN -name create-eboot -type f 2>/dev/null || echo "create-eboot not found"
               make 2>&1 | tee /workspace/build.log
               rc=${PIPESTATUS[0]}
               ls -l /workspace/build/src.elf /workspace/eboot.bin 2>/dev/null || true
