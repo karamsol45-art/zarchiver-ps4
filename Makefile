@@ -53,7 +53,13 @@ $(CONTENT_ID).pkg: pkg.gp4
 	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core pkg_build $< .
 
 pkg.gp4: eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png $(LIBMODULES) $(ASSETS)
-	$(TOOLCHAIN)/bin/$(CDIR)/create-gp4 -out=$@ --content-id=$(CONTENT_ID) --files "$^"
+	echo '<?xml version="1.0" encoding="UTF-8"?>' > $@
+	echo '<gp4 version="1.000000" volume_type="pkg_ps4_app" content_id="$(CONTENT_ID)">' >> $@
+	echo '  <file target_path="eboot.bin" source_path="eboot.bin"/>' >> $@
+	echo '  <file target_path="sce_sys/about/right.sprx" source_path="sce_sys/about/right.sprx"/>' >> $@
+	echo '  <file target_path="sce_sys/param.sfo" source_path="sce_sys/param.sfo"/>' >> $@
+	echo '  <file target_path="sce_sys/icon0.png" source_path="sce_sys/icon0.png"/>' >> $@
+	echo '</gp4>' >> $@
 
 sce_sys/param.sfo: Makefile
 	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core sfo_new $@
