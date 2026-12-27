@@ -54,7 +54,7 @@ $(CONTENT_ID).pkg: pkg.gp4
 
 pkg.gp4: eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png $(LIBMODULES) $(ASSETS)
 	echo '<?xml version="1.0" encoding="UTF-8"?>' > $@
-	echo '<psproject fmt="gp4" version="1000"><volume><volume_type>pkg_ps4_app</volume_type><volume_id>PS4VOLUME</volume_id><package content_id="$(CONTENT_ID)" passcode="00000000000000000000000000000000" storage_type="digital50" app_type="full"/><chunk_info chunk_count="1" scenario_count="1"><chunks><chunk id="0" label="Chunk #0"/></chunks><scenarios default_id="0"><scenario id="0" type="sp" initial_chunk_count="1" label="Scenario #0">0</scenario></scenarios></chunk_info><timestamp>1970-01-01T00:00:00Z</timestamp></volume><files img_no="0">' >> $@
+	echo '<psproject fmt="gp4" version="1000"><volume><volume_type>pkg_ps4_app</volume_type><volume_id>PS4VOLUME</volume_id><package content_id="$(CONTENT_ID)" passcode="00000000000000000000000000000000" storage_type="digital50" app_type="full"/><chunk_info chunk_count="1" scenario_count="1"><chunks><chunk id="0" label="Chunk #0"/></chunks><scenarios default_id="0"><scenario id="0" type="sp" initial_chunk_count="1" label="Scenario #0">0</scenario></scenarios></chunk_info></volume><files img_no="0">' >> $@
 	echo '  <file targ_path="eboot.bin" orig_path="eboot.bin"/>' >> $@
 	echo '  <file targ_path="sce_sys/about/right.sprx" orig_path="sce_sys/about/right.sprx"/>' >> $@
 	echo '  <file targ_path="sce_sys/param.sfo" orig_path="sce_sys/param.sfo"/>' >> $@
