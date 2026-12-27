@@ -5,7 +5,7 @@ on:
 permissions:
   contents: write
   issues: write
-pull-requests: false
+  pull-requests: write
 jobs:
   build:
     runs-on: ubuntu-latest
