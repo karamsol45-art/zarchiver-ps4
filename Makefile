@@ -54,7 +54,7 @@ $(CONTENT_ID).pkg: pkg.gp4
 
 pkg.gp4: eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png $(LIBMODULES) $(ASSETS)
 	echo '<?xml version="1.0" encoding="UTF-8"?>' > $@
-	echo '<gp4 version="1.000000" volume_type="pkg_ps4_app" content_id="$(CONTENT_ID)">' >> $@
+	echo '<gp4 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" version="2.000000" volume_type="pkg_ps4_app" content_id="$(CONTENT_ID)">' >> $@
 	echo '  <file target_path="eboot.bin" source_path="eboot.bin"/>' >> $@
 	echo '  <file target_path="sce_sys/about/right.sprx" source_path="sce_sys/about/right.sprx"/>' >> $@
 	echo '  <file target_path="sce_sys/param.sfo" source_path="sce_sys/param.sfo"/>' >> $@
