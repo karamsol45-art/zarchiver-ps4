@@ -20,3 +20,4 @@
 - Logbranch buildlog still stale from 00:19 (old workflow run) - CI may not be triggering
 - Next step: verify CI triggers on master push, then check logbranch buildlog
 trigger
+trigger
