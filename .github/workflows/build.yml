@@ -25,7 +25,7 @@ jobs:
 
       - name: Build with Docker
         run: |
-          docker run --rm --user root -v "$PWD:/workspace" -w /workspace openorbisofficial/toolchain:latest \
+          docker run --rm --user root -e OO_PS4_TOOLCHAIN=/usr/lib/OpenOrbisSDK -v "$PWD:/workspace" -w /workspace openorbisofficial/toolchain:latest \
             bash -c '
               set -euxo pipefail
               echo CI-ALIVE
