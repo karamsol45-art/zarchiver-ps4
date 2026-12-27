@@ -32,6 +32,7 @@ jobs:
               echo "TOOLCHAIN=$OO_PS4_TOOLCHAIN"
               ls -la /lib/OpenOrbisSDK/bin/linux/ 2>/dev/null || echo "checking default..."
               which create-eboot 2>/dev/null || echo "create-eboot not in PATH"
+              find / -name create-gp4 -type f 2>/dev/null || echo "create-gp4 not found anywhere"
               make 2>&1 | tee /workspace/build.log
               rc=${PIPESTATUS[0]}
               ls -l /workspace/build/src.elf /workspace/eboot.bin 2>/dev/null || true
