@@ -54,12 +54,12 @@ $(CONTENT_ID).pkg: pkg.gp4
 
 pkg.gp4: eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png $(LIBMODULES) $(ASSETS)
 	echo '<?xml version="1.0" encoding="UTF-8"?>' > $@
-	echo '<gp4 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" version="2.000000" volume_type="pkg_ps4_app" content_id="$(CONTENT_ID)">' >> $@
-	echo '  <file target_path="eboot.bin" source_path="eboot.bin"/>' >> $@
-	echo '  <file target_path="sce_sys/about/right.sprx" source_path="sce_sys/about/right.sprx"/>' >> $@
-	echo '  <file target_path="sce_sys/param.sfo" source_path="sce_sys/param.sfo"/>' >> $@
-	echo '  <file target_path="sce_sys/icon0.png" source_path="sce_sys/icon0.png"/>' >> $@
-	echo '</gp4>' >> $@
+	echo '<psproject fmt="gp4" version="1000"><volume><volume_type>pkg_ps4_app</volume_type><volume_id>PS4VOLUME</volume_id><package content_id="$(CONTENT_ID)" passcode="00000000000000000000000000000000" storage_type="digital50" app_type="full"/><chunk_info chunk_count="1" scenario_count="1"><chunks><chunk id="0" label="Chunk #0"/></chunks><scenarios default_id="0"><scenario id="0" type="sp" initial_chunk_count="1" label="Scenario #0">0</scenario></scenarios></chunk_info></volume><files img_no="0">' >> $@
+	echo '  <file targ_path="eboot.bin" orig_path="eboot.bin"/>' >> $@
+	echo '  <file targ_path="sce_sys/about/right.sprx" orig_path="sce_sys/about/right.sprx"/>' >> $@
+	echo '  <file targ_path="sce_sys/param.sfo" orig_path="sce_sys/param.sfo"/>' >> $@
+	echo '  <file targ_path="sce_sys/icon0.png" orig_path="sce_sys/icon0.png"/>' >> $@
+	echo '</files><rootdir><dir targ_name="sce_sys"><dir targ_name="about"/></dir></rootdir></psproject>' >> $@
 
 sce_sys/param.sfo: Makefile
 	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core sfo_new $@
