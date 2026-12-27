@@ -41,8 +41,7 @@ jobs:
           sed -i 's|^TOOLCHAIN[[:space:]]*:=.*|TOOLCHAIN := '$SDK_ROOT'|' Makefile
           grep TOOLCHAIN Makefile
           ls -la "$SDK_ROOT"/bin/linux/ 2>&1 | tee -a buildlog
-          make
-          echo MAKE_EXIT=$?
+          rc=0; make || rc=$?; echo MAKE_EXIT=$rc
           ls -la *.elf *.oelf eboot.bin 2>/dev/null
           git config user.email a@a.com
           git config user.name bot
