@@ -39,7 +39,7 @@ jobs:
           ls "$SDK_ROOT"/bin/linux/create-fself 2>/dev/null && echo "create-fself found"
           # Use SDK_ROOT as toolchain path (it contains bin/linux/ directory)
           export OO_PS4_TOOLCHAIN=$SDK_ROOT
-          sed -i "s|^TOOLCHAIN := .*|TOOLCHAIN := $SDK_ROOT|" Makefile
+          sed -i 's|^TOOLCHAIN[[:space:]]*:=.*|TOOLCHAIN := '$SDK_ROOT'|' Makefile
           grep TOOLCHAIN Makefile
           ls -la "$SDK_ROOT"/bin/linux/ 2>&1 | tee -a buildlog
           make
