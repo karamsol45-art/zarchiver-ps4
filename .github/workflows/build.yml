@@ -12,9 +12,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    concurrency:
-      group: build-zarchiver-ps4
-      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - run: |
