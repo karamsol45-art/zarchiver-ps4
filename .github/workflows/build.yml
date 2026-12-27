@@ -19,7 +19,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          set -x
           echo CI-ALIVE
           apt-get update -qq
           apt-get install -y -qq wget ca-certificates curl
