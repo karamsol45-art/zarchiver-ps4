@@ -10,10 +10,17 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: openorbisofficial/toolchain:latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
+
+      - name: Setup OpenOrbis toolchain
+        uses: OpenOrbis/toolchain-action@v1
+        with:
+          version: v0.5.1
+        id: toolchain
+
+      - name: Build with diagnostics
+        run: |
           echo CI-ALIVE
           echo "TOOLCHAIN=$OO_PS4_TOOLCHAIN"
           ls -la $OO_PS4_TOOLCHAIN/bin/linux/
@@ -24,12 +31,17 @@ jobs:
           file build/src.elf 2>/dev/null || true
           ls -la *.pkg eboot.bin 2>/dev/null || true
           exit $rc
+        env:
+          OO_PS4_TOOLCHAIN: ${{ steps.toolchain.outputs.toolchain_path }}
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: buildlog
           path: buildlog
-      - run: |
+
+      - name: Push logbranch
+        run: |
           git config user.email a@a.com
           git config user.name bot
           git checkout -B logbranch
