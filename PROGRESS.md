@@ -21,3 +21,4 @@
 - Next step: verify CI triggers on master push, then check logbranch buildlog
 trigger
 trigger
+ci-trigger
