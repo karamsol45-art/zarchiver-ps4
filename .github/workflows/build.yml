@@ -50,4 +50,4 @@ jobs:
           git checkout -B logbranch
           git add buildlog
           git commit -m "CI log"
-          git push -f origin logbranch
+          git push -f origin logbranchtest
