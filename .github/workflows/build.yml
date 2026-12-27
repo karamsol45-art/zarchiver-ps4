@@ -11,13 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          echo "CI-ALIVE $(date)" > buildlog
+          set -x
+          echo "CI-ALIVE $(date)" >> buildlog
           git config user.email a@a.com
           git config user.name bot
-          git checkout -B logbranch
+          git checkout -B logbranch 2>/dev/null || true
           git add buildlog
           git commit -m "CI alive log" || true
-          git push -f origin logbranch
+          git push -f origin logbranch 2>/dev/null || true
       - run: |
           set -x
           echo "=== SDK DIAG ===" >> buildlog
@@ -51,21 +52,18 @@ jobs:
             export OO_PS4_TOOLCHAIN=/lib/OpenOrbisSDK
           fi
           echo "OO_PS4_TOOLCHAIN=$OO_PS4_TOOLCHAIN" >> buildlog
-      - run: |
-          echo "TOOLCHAIN=$OO_PS4_TOOLCHAIN" > /tmp/toolchain_path
-          cat /tmp/toolchain_path
-          # Update Makefile TOOLCHAIN variable if SDK was installed
+          # Update Makefile TOOLCHAIN if SDK was installed
           if [ -d /lib/OpenOrbisSDK_new ]; then
             sed -i "s|^TOOLCHAIN := .*|TOOLCHAIN := $OO_PS4_TOOLCHAIN|" Makefile
             echo "Makefile TOOLCHAIN updated to $OO_PS4_TOOLCHAIN" >> buildlog
           fi
-          ls -l /lib/OpenOrbisSDK/bin/linux/ >> buildlog
       - run: |
           set -x
-          make 2>&1 | tee -a buildlog || true
-          ls -lh eboot.bin || echo "eboot.bin missing"
+          make 2>&1 >> buildlog || true
+          ls -lh eboot.bin >> buildlog 2>&1 || echo "eboot.bin missing"
       - run: |
+          set -x
           echo "CI-ALIVE2 $(date)" >> buildlog
           git add buildlog
           git commit -m "CI alive log2" || true
-          git push -f origin logbranch
+          git push -f origin logbranch 2>/dev/null || true
