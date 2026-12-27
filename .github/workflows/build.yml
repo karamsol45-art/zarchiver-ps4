@@ -14,11 +14,29 @@ jobs:
           exec > buildlog 2>&1
           set -x
           echo CI-ALIVE
-          pwd
-          ls -la
-          env | grep -i orbis
-          ls /lib/OpenOrbisSDK
-          which clang
+          apt-get update -qq
+          apt-get install -y -qq wget ca-certificates curl
+          mkdir -p /tmp/sdk_download && cd /tmp/sdk_download
+          SDK_RELEASE=$(curl -s https://api.github.com/repos/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/latest | grep -o '"tag_name": "[^"]*"' | head -1 | tr -d '"' | tr -d 'tag_name: ')
+          echo "SDK_RELEASE=$SDK_RELEASE"
+          SDK_URL="https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/${SDK_RELEASE}/OpenOrbisPS4Toolchain-${SDK_RELEASE}-linux.tar.gz"
+          echo "SDK_URL=$SDK_URL"
+          wget -q "$SDK_URL" -O sdk.tar.gz || curl -sL "$SDK_URL" -o sdk.tar.gz
+          echo "download exit=$?"
+          ls -la sdk.tar.gz
+          rm -rf /lib/OpenOrbisSDK_new
+          mkdir -p /lib/OpenOrbisSDK_new
+          tar -xzf sdk.tar.gz -C /lib/OpenOrbisSDK_new
+          echo "extract exit=$?"
+          find /lib/OpenOrbisSDK_new -name create-fself | head -5
+          DIR=$(find /lib/OpenOrbisSDK_new -name create-fself | head -1 | xargs dirname)
+          echo "create-fself dir: $DIR"
+          mkdir -p /lib/OpenOrbisSDK/bin/linux
+          cp -f "$DIR"/create-* /lib/OpenOrbisSDK/bin/linux/ 2>/dev/null
+          ls -l /lib/OpenOrbisSDK/bin/linux/
+          export OO_PS4_TOOLCHAIN=/lib/OpenOrbisSDK
+          sed -i "s|^TOOLCHAIN := .*|TOOLCHAIN := /lib/OpenOrbisSDK|" Makefile
+          grep TOOLCHAIN Makefile
           make
           echo MAKE_EXIT=$?
           ls -la *.elf *.oelf eboot.bin 2>/dev/null
