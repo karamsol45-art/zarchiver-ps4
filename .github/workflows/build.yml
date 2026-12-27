@@ -12,7 +12,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    if: always()
     concurrency:
       group: build-zarchiver-ps4
       cancel-in-progress: false
