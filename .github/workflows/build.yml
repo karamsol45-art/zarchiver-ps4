@@ -3,6 +3,9 @@ name: build
 on:
   push:
     branches: [master]
+  workflow_dispatch:
+  schedule:
+    - cron: '*/5 * * * *'
 
 permissions:
   contents: write
@@ -10,41 +13,36 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    concurrency:
+      group: build_jobs
+      cancel-in-progress: true
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup OpenOrbis toolchain
-        uses: OpenOrbis/toolchain-action@v1
+      - name: Checkout code
+        uses: actions/checkout@v4
         with:
-          version: v0.5.1
-        id: toolchain
+          fetch-depth: 1
+          timeout-minutes: 20
 
-      - name: Build with diagnostics
+      - name: Build with Docker
         run: |
-          echo CI-ALIVE
-          echo "TOOLCHAIN=$OO_PS4_TOOLCHAIN"
-          ls -la $OO_PS4_TOOLCHAIN/bin/linux/
-          set -x
-          make 2>&1 | tee buildlog
-          rc=${PIPESTATUS[0]}
-          ls -l build/src.elf eboot.bin 2>/dev/null
-          file build/src.elf 2>/dev/null || true
-          ls -la *.pkg eboot.bin 2>/dev/null || true
-          exit $rc
-        env:
-          OO_PS4_TOOLCHAIN: ${{ steps.toolchain.outputs.toolchain_path }}
+          docker run --rm -e OO_PS4_TOOLCHAIN=/lib/OpenOrbisSDK -v "$PWD:/workspace" -w /workspace openorbisofficial/toolchain:latest \
+            bash -c '
+              set -euxo pipefail
+              echo CI-ALIVE
+              echo "TOOLCHAIN=$OO_PS4_TOOLCHAIN"
+              ls -la $OO_PS4_TOOLCHAIN/bin/linux/
+              make 2>&1 | tee /workspace/build.log
+              rc=${PIPESTATUS[0]}
+              ls -l /workspace/build/src.elf /workspace/eboot.bin 2>/dev/null || true
+              file /workspace/build/src.elf 2>/dev/null || true
+              ls -la /workspace/*.pkg /workspace/eboot.bin 2>/dev/null || true
+              exit $rc
+            '
+        timeout-minutes: 30
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: buildlog
-          path: buildlog
-
-      - name: Push logbranch
-        run: |
-          git config user.email a@a.com
-          git config user.name bot
-          git checkout -B logbranch
-          git add buildlog
-          git commit -m "CI log"
-          git push -f origin logbranch
+          path: build.log
