@@ -37,7 +37,7 @@ jobs:
               find / -name create-gp4 -type f 2>/dev/null || echo "create-gp4 not found anywhere"
               cp /workspace/sce_sys/icon0.png /workspace/sce_sys/icon0.png 2>/dev/null || true
               echo "ELF size and type:"; ls -l /workspace/build/src.elf 2>/dev/null || true
-              echo "create-eboot command:"; echo "/lib/OpenOrbisSDK/bin/linux/create-eboot -in=$(INTDIR)/src.elf -out=$(INTDIR)/src.oelf --ptype npdrm_exec --paid 0x3800000000000011 --appversion 1 --fwversion 1350 --sdkver 1350"
+              echo "create-eboot command:"; echo "/lib/OpenOrbisSDK/bin/linux/create-eboot -in=build/src.elf -out=build/src.oelf --ptype npdrm_exec --paid 0x3800000000000011 --appversion 1 --fwversion 1350 --sdkver 1350"
               make 2>&1 | tee /workspace/build.log
               rc=${PIPESTATUS[0]}
               echo "=== VERIFICATION ==="
@@ -48,6 +48,8 @@ jobs:
               echo "pkg .pkg exists:"; ls -la /workspace/*.pkg 2>/dev/null || true
               if [ -s /workspace/eboot.bin ]; then echo "eboot.bin EXISTS and non-empty"; else echo "eboot.bin MISSING or EMPTY - FAIL"; exit 1; fi
               if [ ! -f /workspace/sce_sys/icon0.png ]; then echo "icon0.png MISSING - FAIL"; exit 1; fi
+              if grep -q "Failed to build FSELF" /workspace/build.log 2>/dev/null; then echo "FSELF build failed - FAIL"; exit 1; fi
+              if readelf -d /workspace/build/src.elf 2>/dev/null | grep -q FSELF; then echo "FSELF error in ELF - FAIL"; exit 1; fi
               exit $rc
             '
         timeout-minutes: 30
