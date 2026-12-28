@@ -58,4 +58,4 @@ jobs:
           git checkout -B logbranch
           git add build.log
           git commit -m "CI log"
-          git push -f origin logbranch# retry
+          git push -f origin logbranch
