@@ -40,10 +40,13 @@ jobs:
               echo "=== VERIFICATION ==="
               echo "eboot.bin size:"; ls -l /workspace/eboot.bin 2>/dev/null || echo "NO eboot.bin"
               echo "eboot.bin header:"; od -A x -t x1 -N 16 /workspace/eboot.bin 2>/dev/null | head -5 || echo "NO header"
+              echo "ELF diagnostics:"; readelf -d /workspace/build/src.elf 2>/dev/null || echo "NO readelf output"
+              echo "Needed libraries:"; readelf -d /workspace/build/src.elf 2>/dev/null | grep NEEDED | awk '{print $NF}' | tr -d '[]'
               echo "pkg .pkg exists:"; ls -la /workspace/*.pkg 2>/dev/null || echo "NO .pkg"
+              echo "sce_module contents:"; ls -la /workspace/sce_module/ 2>/dev/null || echo "NO sce_module"
               if [ -s /workspace/eboot.bin ]; then echo "eboot.bin EXISTS and non-empty"; else echo "eboot.bin MISSING or EMPTY - FAIL"; exit 1; fi
-              if [ ! -d /workspace/sce_module ]; then echo "sce_module directory MISSING - FAIL"; exit 1; fi
               if [ ! -f /workspace/sce_sys/icon0.png ]; then echo "icon0.png MISSING - FAIL"; exit 1; fi
+              if [ ! -d /workspace/sce_module ]; then echo "sce_module directory MISSING - FAIL"; exit 1; fi
               exit $rc
             '
         timeout-minutes: 30
