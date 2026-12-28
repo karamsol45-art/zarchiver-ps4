@@ -21,6 +21,9 @@ jobs:
           fetch-depth: 1
           timeout-minutes: 20
 
+      - name: Install Python + Pillow
+        run: pip install Pillow
+
       - name: Build with Docker
         run: |
           docker run --rm --user root -e OO_PS4_TOOLCHAIN=/usr/lib/OpenOrbisSDK -v "$PWD:/workspace" -w /workspace openorbisofficial/toolchain:latest \
@@ -31,16 +34,7 @@ jobs:
               ls -la /lib/OpenOrbisSDK/bin/linux/ 2>/dev/null || echo "checking default..."
               which create-eboot 2>/dev/null || echo "create-eboot not in PATH"
               find / -name create-gp4 -type f 2>/dev/null || echo "create-gp4 not found anywhere"
-              cp /workspace/icon0.jpg /workspace/sce_sys/icon0.jpg 2>/dev/null || true
-              python3 -c "
-import sys, io
-from PIL import Image
-img = Image.open('/workspace/icon0.jpg')
-img = img.resize((512, 512)).convert(\"RGBA\")
-buf = io.BytesIO()
-img.save(buf, format=\"PNG\")
-open(\"/workspace/sce_sys/icon0.png\", \"wb\").write(buf.getvalue())
-" || echo "icon conversion failed or PIL not available"
+              cp /workspace/sce_sys/icon0.png /workspace/sce_sys/icon0.png 2>/dev/null || true
               make 2>&1 | tee /workspace/build.log
               rc=${PIPESTATUS[0]}
               ls -l /workspace/build/src.elf /workspace/eboot.bin 2>/dev/null || true
