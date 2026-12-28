@@ -40,6 +40,13 @@ jobs:
               echo "create-eboot command:"; echo "/lib/OpenOrbisSDK/bin/linux/create-eboot -in=build/src.elf -out=build/src.oelf --ptype npdrm_exec --paid 0x3800000000000011 --appversion 1 --fwversion 1350 --sdkver 1350"
               make 2>&1 | tee /workspace/build.log
               rc=${PIPESTATUS[0]}
+              echo "ELF type:"; readelf -h /workspace/build/src.elf 2>/dev/null | grep "Type:" || echo "Type: unknown"
+              echo "ELF size:"; ls -l /workspace/build/src.elf 2>/dev/null || true
+              echo "oelf size:"; ls -l /workspace/build/src.oelf 2>/dev/null || true
+              echo "create-eboot exit code:"; echo "$rc"
+              echo "FSELF in build.log:"; grep -i FSELF /workspace/build.log 2>/dev/null || echo "no FSELF found"
+              echo "eboot.bin size:"; ls -l /workspace/eboot.bin 2>/dev/null || true
+              echo "eboot.bin first 16 bytes:"; xxd -l 16 /workspace/eboot.bin 2>/dev/null || echo "xxd not available"
               echo "=== VERIFICATION ==="
               echo "eboot.bin size:"; ls -l /workspace/eboot.bin 2>/dev/null || true
               echo "FSELF errors:"; readelf -d /workspace/build/src.elf 2>/dev/null | grep FSELF || true
