@@ -76,8 +76,7 @@ sce_sys/param.sfo: Makefile
 
 eboot.bin: $(INTDIR) $(OBJS)
 	$(LD) $(OBJS) -o $(INTDIR)/src.elf $(LDFLAGS)
-	$(TOOLCHAIN)/bin/$(CDIR)/create-eboot -in=$(INTDIR)/src.elf -out=$(INTDIR)/src.oelf --paid 0x3800000000000011
-	cp $(INTDIR)/src.oelf eboot.bin
+	$(TOOLCHAIN)/bin/$(CDIR)/create-eboot -in $(INTDIR)/src.elf -out $(INTDIR)/src.oelf -eboot eboot.bin --ptype npdrm_exec --paid 0x3800000000000011 --appversion 1 --fwversion 1350 --sdkver 1350
 
 $(INTDIR):
 	mkdir -p $(INTDIR)

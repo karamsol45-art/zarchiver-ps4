@@ -37,9 +37,18 @@ jobs:
               cp /workspace/sce_sys/icon0.png /workspace/sce_sys/icon0.png 2>/dev/null || true
               make 2>&1 | tee /workspace/build.log
               rc=${PIPESTATUS[0]}
-              ls -l /workspace/build/src.elf /workspace/eboot.bin 2>/dev/null || true
-              file /workspace/build/src.elf 2>/dev/null || true
-              ls -la /workspace/*.pkg /workspace/eboot.bin 2>/dev/null || true
+              echo "=== VERIFICATION ==="
+              echo "eboot.bin size:"; ls -l /workspace/eboot.bin 2>/dev/null || echo "NO eboot.bin"
+              echo "eboot.bin file type:"; file /workspace/eboot.bin 2>/dev/null || echo "NO file command"
+              echo "eboot.bin header:"; xxd -l 64 /workspace/eboot.bin 2>/dev/null | head -5 || echo "NO xxd or eboot.bin"
+              echo "right.sprx size:"; ls -l /workspace/sce_sys/about/right.sprx 2>/dev/null || echo "NO right.sprx"
+              echo "right.sprx valid ELF header:"; xxd -l 16 /workspace/sce_sys/about/right.sprx 2>/dev/null || echo "NO header check"
+              echo "pkg .pkg exists:"; ls -la /workspace/*.pkg 2>/dev/null || echo "NO .pkg"
+              if [ -s /workspace/eboot.bin ]; then echo "eboot.bin EXISTS and non-empty"; else echo "eboot.bin MISSING or EMPTY - FAIL"; exit 1; fi
+              if [ -s /workspace/sce_sys/about/right.sprx ]; then echo "right.sprx EXISTS and non-empty"; else echo "right.sprx MISSING or EMPTY - FAIL"; exit 1; fi
+              if [ "$(ls -A /workspace/sce_sys/about/right.sprx 2>/dev/null)" = "" ]; then echo "right.sprx is empty - FAIL"; exit 1; fi
+              if [ $(wc -c < /workspace/sce_sys/about/right.sprx) -lt 1024 ]; then echo "right.sprx UNDER 1KB - FAIL"; exit 1; fi
+              if [ ! -d /workspace/sce_module ]; then echo "sce_module directory MISSING - FAIL"; exit 1; fi
               exit $rc
             '
         timeout-minutes: 30
