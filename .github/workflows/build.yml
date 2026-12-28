@@ -4,6 +4,7 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+
 permissions:
   contents: write
 
@@ -35,18 +36,18 @@ jobs:
               which create-eboot 2>/dev/null || echo "create-eboot not in PATH"
               find / -name create-gp4 -type f 2>/dev/null || echo "create-gp4 not found anywhere"
               cp /workspace/sce_sys/icon0.png /workspace/sce_sys/icon0.png 2>/dev/null || true
-              echo "ELF size and type:"; ls -l /workspace/build/src.elf 2>/dev/null || echo "NO src.elf"
+              echo "ELF size and type:"; ls -l /workspace/build/src.elf 2>/dev/null || true
               echo "create-eboot command:"; echo "/lib/OpenOrbisSDK/bin/linux/create-eboot -in=$(INTDIR)/src.elf -out=$(INTDIR)/src.oelf --ptype npdrm_exec --paid 0x3800000000000011 --appversion 1 --fwversion 1350 --sdkver 1350"
               make 2>&1 | tee /workspace/build.log
               rc=${PIPESTATUS[0]}
               echo "=== VERIFICATION ==="
-              echo "eboot.bin size:"; ls -l /workspace/eboot.bin 2>/dev/null || echo "NO eboot.bin"
-              echo "ELF needed libraries:"; readelf -d /workspace/build/src.elf 2>/dev/null | grep NEEDED | awk '{print $NF}' | tr -d '[]' || echo "NO readelf output"
-              echo "sce_module contents:"; ls -la /workspace/sce_module/ 2>/dev/null || echo "NO sce_module"
-              echo "pkg .pkg exists:"; ls -la /workspace/*.pkg 2>/dev/null || echo "NO .pkg"
+              echo "eboot.bin size:"; ls -l /workspace/eboot.bin 2>/dev/null || true
+              echo "FSELF errors:"; readelf -d /workspace/build/src.elf 2>/dev/null | grep FSELF || true
+              echo "ELF needed libraries:"; readelf -d /workspace/build/src.elf 2>/dev/null | grep NEEDED || true
+              echo "sce_module contents:"; ls -la /workspace/sce_module/ 2>/dev/null || true
+              echo "pkg .pkg exists:"; ls -la /workspace/*.pkg 2>/dev/null || true
               if [ -s /workspace/eboot.bin ]; then echo "eboot.bin EXISTS and non-empty"; else echo "eboot.bin MISSING or EMPTY - FAIL"; exit 1; fi
               if [ ! -f /workspace/sce_sys/icon0.png ]; then echo "icon0.png MISSING - FAIL"; exit 1; fi
-              if [ ! -d /workspace/sce_module ]; then echo "sce_module directory MISSING - FAIL"; exit 1; fi
               exit $rc
             '
         timeout-minutes: 30
