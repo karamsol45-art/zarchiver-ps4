@@ -50,7 +50,7 @@ jobs:
         if: always()
         with:
           name: build-artifacts
-          path: eboot.bin pkg.gp4
+          path: 'eboot.bin pkg.gp4 *.pkg'
 
       - run: |
           git config user.email a@a.com
